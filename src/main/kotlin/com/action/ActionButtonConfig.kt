@@ -1,28 +1,28 @@
-<idea-plugin>
-    <id>action-buttons-main</id>
-    <name>Action Buttons</name>
-    <version>1.0.0</version>
-    <vendor>EnzoJehnsen</vendor>
+package com.action
 
-    <description><![CDATA[
-        <p>A tool window that lets you define custom buttons and install them
-        into a specific Swing component in the IDE UI (tool window stripes,
-        sidebars, panels, etc.).</p>
-        <p>Each button is either a <b>shell command</b> or an <b>IDE action</b>
-        (any action id, like the ones used for keyboard shortcuts). Use
-        <b>Pick &amp; Add</b> to click a component in the IDE, choose the panel
-        it should attach to, then set the label and command.</p>
-    ]]></description>
+import java.util.UUID
 
-    <depends>com.intellij.modules.platform</depends>
+object ButtonTypes {
+    const val COMMAND = "command"
+    const val ACTION = "action"
+}
 
-    <extensions defaultExtensionNs="com.intellij">
-        <toolWindow
-            id="Action Buttons"
-            anchor="right"
-            icon="AllIcons.Toolwindows.ToolWindowMessages"
-            factoryClass="com.action.ActionButtonsToolWindowFactory"/>
-
-        <postStartupActivity implementation="com.action.ActionButtonsStartupActivity"/>
-    </extensions>
-</idea-plugin>
+/**
+ * Persistent user-facing config.
+ *
+ * The concrete Swing component the user picked is NOT stored here (a live
+ * instance can't be serialised) — it lives in the session-only
+ * [PickedTargetRegistry] keyed by [id].
+ *
+ * [type] is either [ButtonTypes.COMMAND] (shell command) or [ButtonTypes.ACTION]
+ * (invoke an IntelliJ IDE action by id). [command] and [actionId] are the two
+ * payloads used depending on [type].
+ */
+data class ActionButtonConfig(
+    var id: String = UUID.randomUUID().toString(),
+    var label: String = "Button",
+    var type: String = ButtonTypes.COMMAND,
+    var command: String = "",
+    var actionId: String = "",
+    var targetClassName: String = ""
+)
